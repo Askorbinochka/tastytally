@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
-
+import 'register_screen.dart';
 // Два можливі режими
 enum AppMode { recipes, nutrition }
 //клас описує екран
@@ -80,7 +80,10 @@ class _StyleSelectionScreenState extends State<StyleSelectionScreen> {
                     ),
                   ),
                   onPressed: () {
-                    
+                    Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const RegisterScreen()),
+                   );
                   },
                   child: const Text('Продовжити'),
                 ),

@@ -8,4 +8,5 @@ class AppColors {
   static const button = Color(0xFF81675A);
   static const selectedCard = Color(0xFFF3E7DD);
   static const cardBorder = Color(0xFFEFE6DC);
+  static const hint = Color(0xFF9C8B80);
 }
