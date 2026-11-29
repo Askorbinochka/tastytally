@@ -14,7 +14,7 @@ class _SplashScreenState extends State<SplashScreen> {
   void initState() {
     super.initState();
     // Через 2 секунди переходимо на вибір стилю.
-    Future.delayed(const Duration(seconds: 2), () {
+    Future.delayed(const Duration(milliseconds: 2300), () {
       if (!mounted) return;
       Navigator.pushReplacement(
         context,
@@ -70,16 +70,23 @@ class _SplashScreenState extends State<SplashScreen> {
               const Spacer(flex: 3),
 
               ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: const LinearProgressIndicator(
-                  value: 0.6, 
-                  minHeight: 3.5,
-                  backgroundColor: AppColors.track,
-                  valueColor: AlwaysStoppedAnimation<Color>(AppColors.primaryBrown),
-                ),
+              borderRadius: BorderRadius.circular(10),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0.0, end: 1.0),
+                duration: const Duration(seconds: 2),
+                curve: Curves.easeInOut,
+                builder: (context, value, child) {
+                  return LinearProgressIndicator(
+                    value: value,
+                    minHeight: 3.5,
+                    backgroundColor: AppColors.track,
+                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.primaryBrown),
+                  );
+                },
               ),
-              const SizedBox(height: 36), 
-            ],
+            ),
+           const SizedBox(height: 40),
+           ],
           ),
         ),
       ),
