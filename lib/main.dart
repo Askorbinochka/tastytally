@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'screens/splash_screen.dart';
-import 'screens/style_selection_screen.dart';
 void main() {
   runApp(const TastyTallyApp());
 }
@@ -14,7 +13,7 @@ class TastyTallyApp extends StatelessWidget {
     return MaterialApp(
       title: 'TastyTally',
       debugShowCheckedModeBanner: false,
-      home: const StyleSelectionScreen(),
+      home: const SplashScreen(),
     );
   }
 }

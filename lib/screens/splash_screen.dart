@@ -1,8 +1,27 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import 'style_selection_screen.dart';
 // Екран завантаження 
-class SplashScreen extends StatelessWidget {
+class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
+
+  @override
+  State<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends State<SplashScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Через 2 секунди переходимо на вибір стилю.
+    Future.delayed(const Duration(seconds: 2), () {
+      if (!mounted) return;
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const StyleSelectionScreen()),
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -11,7 +30,7 @@ class SplashScreen extends StatelessWidget {
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
-          // Відступи зліва і справа, щоб індикатор не торкався країв екрана
+          
           padding: const EdgeInsets.symmetric(horizontal: 48.0),
           child: Column(
             children: [
