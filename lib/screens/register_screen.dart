@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import '../widgets/app_text_field.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -92,20 +93,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
               ),
               const SizedBox(height: 28),
-              _AppTextField(
+              AppTextField(
                 label: 'Імʼя',
                 hint: 'Ваше імʼя',
                 controller: _nameController,
               ),
               const SizedBox(height: 16),
-              _AppTextField(
+              AppTextField(
                 label: 'Email',
                 hint: 'email@domain.com',
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
               ),
               const SizedBox(height: 16),
-              _AppTextField(
+              AppTextField(
                 label: 'Пароль',
                 hint: 'Щонайменше 8 символів',
                 controller: _passwordController,
@@ -162,65 +163,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ),
         ),
       ),
-    );
-  }
-}
-
-// Повторюване поле вводу з підписом зверху.
-class _AppTextField extends StatelessWidget {
-  final String label;
-  final String hint;
-  final TextEditingController controller;
-  final bool obscureText;
-  final TextInputType? keyboardType;
-  final Widget? suffix;
-
-  const _AppTextField({
-    required this.label,
-    required this.hint,
-    required this.controller,
-    this.obscureText = false,
-    this.keyboardType,
-    this.suffix,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(10),
-      borderSide: BorderSide(color: AppColors.cardBorder),
-    );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-            color: AppColors.primaryBrown,
-          ),
-        ),
-        const SizedBox(height: 6),
-        TextField(
-          controller: controller,
-          obscureText: obscureText,
-          keyboardType: keyboardType,
-          decoration: InputDecoration(
-            hintText: hint,
-            hintStyle: TextStyle(color: AppColors.hint, fontSize: 14),
-            filled: true,
-            fillColor: Colors.white,
-            suffixIcon: suffix,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-            enabledBorder: border,
-            focusedBorder: border.copyWith(
-              borderSide: BorderSide(color: AppColors.button),
-            ),
-          ),
-        ),
-      ],
     );
   }
 }
