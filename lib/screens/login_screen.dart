@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../widgets/app_text_field.dart';
 import 'register_screen.dart';
+import 'main_shell.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -129,19 +130,19 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 24),
               Center(
-                child: TextButton(
-                  onPressed: () {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(builder: (context) => const RegisterScreen()),
-                    );
-                  },
-                  child: Text(
-                    'Немає акаунта? Зареєструватися',
-                    style: TextStyle(color: AppColors.subtitleBrown),
-                  ),
+              child: TextButton(
+                onPressed: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (context) => const MainShell(isGuest: true)),
+                  );
+                },
+                child: Text(
+                  'Продовжити як гість (без реєстрації)',
+                  style: TextStyle(color: AppColors.subtitleBrown),
                 ),
               ),
+            ),
               const SizedBox(height: 16),
             ],
           ),

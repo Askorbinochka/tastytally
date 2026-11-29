@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../widgets/app_text_field.dart';
 import 'login_screen.dart';
+import 'main_shell.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -154,7 +155,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
               Center(
                 child: TextButton(
                   onPressed: () {
-                    
+                    Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (context) => const MainShell(isGuest: true)),
+                  );
                   },
                   child: Text(
                     'Продовжити як гість (без реєстрації)',
