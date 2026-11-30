@@ -1,19 +1,52 @@
+class Ingredient {
+  final double amount; 
+  final String unit;   
+  final String name;
+
+  const Ingredient(this.amount, this.unit, this.name);
+}
+
 class Recipe {
   final String title;
   final String category;
   final int minutes;
-  final String? imagePath; // шлях до фото; поки що може бути порожнім
+  final String? imagePath;
+  final String difficulty;
+  final int baseServings; // на скільки порцій розраховані кількості
+  final List<Ingredient> ingredients;
+  final List<String> steps;
 
   const Recipe({
     required this.title,
     required this.category,
     required this.minutes,
     this.imagePath,
+    this.difficulty = 'Середня складність',
+    this.baseServings = 2,
+    this.ingredients = const [],
+    this.steps = const [],
   });
 }
-// Тимчасові дані.
+
+// Тимчасові дані. 
 const List<Recipe> sampleRecipes = [
-  Recipe(title: 'Шоколадний фондан', category: 'Десерти', minutes: 25),
+  Recipe(
+    title: 'Шоколадний фондан',
+    category: 'Десерти',
+    minutes: 25,
+    ingredients: [
+      Ingredient(150, 'г', 'темного шоколаду (70%)'),
+      Ingredient(110, 'г', 'вершкового масла'),
+      Ingredient(3, '', 'великі яйця'),
+      Ingredient(50, 'г', 'цукру'),
+    ],
+    steps: [
+      'Розігрійте духовку до 200°C. Змастіть формочки маслом і злегка присипте какао-порошком.',
+      'Розтопіть темний шоколад та вершкове масло на водяній бані до однорідності.',
+      'Збийте яйця з цукром, влийте шоколадну масу й перемішайте.',
+      'Розлийте тісто по формочках і випікайте 10-12 хвилин.',
+    ],
+  ),
   Recipe(title: 'Макадамієвий карамельний тарт', category: 'Десерти', minutes: 45),
   Recipe(title: 'Класичний французький круасан', category: 'Випічка', minutes: 90),
   Recipe(title: 'Вівсянка з ягодами', category: 'Сніданки', minutes: 15),
