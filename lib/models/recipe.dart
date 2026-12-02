@@ -15,6 +15,7 @@ class Recipe {
   final int baseServings; // на скільки порцій розраховані кількості
   final List<Ingredient> ingredients;
   final List<String> steps;
+  final Map<int, int> stepTimers; // номер кроку (з 0) -> хвилини
 
   const Recipe({
     required this.title,
@@ -25,6 +26,7 @@ class Recipe {
     this.baseServings = 2,
     this.ingredients = const [],
     this.steps = const [],
+    this.stepTimers = const {},
   });
 }
 
@@ -46,6 +48,7 @@ const List<Recipe> sampleRecipes = [
       'Збийте яйця з цукром, влийте шоколадну масу й перемішайте.',
       'Розлийте тісто по формочках і випікайте 10-12 хвилин.',
     ],
+        stepTimers: {3: 12}, 
   ),
   Recipe(title: 'Макадамієвий карамельний тарт', category: 'Десерти', minutes: 45),
   Recipe(title: 'Класичний французький круасан', category: 'Випічка', minutes: 90),
