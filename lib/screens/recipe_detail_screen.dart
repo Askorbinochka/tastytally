@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/recipe.dart';
 import '../theme/app_colors.dart';
 import '../widgets/recipe_image.dart';
+import 'cooking_mode_screen.dart';
 
 class RecipeDetailScreen extends StatefulWidget {
   final Recipe recipe;
@@ -271,9 +272,16 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  onPressed: () {
-                    
-                  },
+                  onPressed: recipe.steps.isEmpty
+                    ? null
+                    : () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => CookingModeScreen(recipe: recipe),
+                          ),
+                        );
+                      },
                   icon: const Icon(Icons.soup_kitchen_outlined),
                   label: const Text('Почати готувати'),
                 ),
