@@ -38,6 +38,7 @@ const List<Recipe> sampleRecipes = [
     title: 'Шоколадний фондан',
     category: 'Десерти',
     minutes: 25,
+    imagePath: 'assets/images/fondant.jpg',
     ingredients: [
       Ingredient(150, 'г', 'темного шоколаду (70%)'),
       Ingredient(110, 'г', 'вершкового масла'),
@@ -52,9 +53,19 @@ const List<Recipe> sampleRecipes = [
     ],
         stepTimers: {3: 12}, 
   ),
-  Recipe(title: 'Макадамієвий карамельний тарт', category: 'Десерти', minutes: 45),
-  Recipe(title: 'Класичний французький круасан', category: 'Випічка', minutes: 90),
-  Recipe(title: 'Вівсянка з ягодами', category: 'Сніданки', minutes: 15),
-  Recipe(title: 'Курка з рисом та овочами', category: 'Обіди', minutes: 35),
-  Recipe(title: 'Овочевий салат із сиром', category: 'Вечері', minutes: 15),
+ Recipe(
+    title: 'Макадамієвий карамельний тарт',
+    category: 'Десерти',
+    minutes: 45,
+    imagePath: 'assets/images/tart.jpg',
+  ),
+  Recipe(
+    title: 'Класичний французький круасан',
+    category: 'Випічка',
+    minutes: 90,
+    imagePath: 'assets/images/croissant.jpg',
+  ),
+  Recipe(title: 'Вівсянка з ягодами', category: 'Сніданки', minutes: 15,imagePath: 'assets/images/oatmeal.jpg'),
+  Recipe(title: 'Курка з рисом та овочами', category: 'Обіди', minutes: 35,imagePath: 'assets/images/chicken.jpg'),
+  Recipe(title: 'Овочевий салат із сиром', category: 'Вечері', minutes: 15,imagePath: 'assets/images/salad.jpg'),
 ];
