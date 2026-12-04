@@ -3,6 +3,7 @@ import '../theme/app_colors.dart';
 import '../widgets/app_text_field.dart';
 import 'login_screen.dart';
 import 'main_shell.dart';
+import '../database/user_repository.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -18,6 +19,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _passwordController = TextEditingController();
 
   bool _hidePassword = true;
+  bool _loading = false;
 
   // Викликається, коли екран закривається. Звільняємо ресурси.
   @override
@@ -28,7 +30,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  void _onRegisterPressed() {
+   Future<void> _onRegisterPressed() async {
     final name = _nameController.text.trim();
     final email = _emailController.text.trim();
     final password = _passwordController.text;
@@ -46,8 +48,25 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return;
     }
 
-    // Пізніше тут буде збереження користувача в базу даних.
-    _showMessage('Акаунт створено для $name');
+    setState(() => _loading = true);
+    final user = await UserRepository.instance.register(
+      name: name,
+      email: email,
+      password: password,
+    );
+    if (!mounted) return;
+    setState(() => _loading = false);
+
+    if (user == null) {
+      _showMessage('Акаунт з таким email уже існує');
+      return;
+    }
+
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (context) => MainShell(user: user)),
+      (route) => false,
+    );
   }
 
   void _showMessage(String text) {
@@ -133,7 +152,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  onPressed: _onRegisterPressed,
+                  onPressed: _loading ? null : _onRegisterPressed,
                   child: const Text('Створити акаунт'),
                 ),
               ),

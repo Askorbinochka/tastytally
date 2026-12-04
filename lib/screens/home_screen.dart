@@ -4,6 +4,7 @@ import '../theme/app_colors.dart';
 import '../widgets/recipe_image.dart';
 import 'login_screen.dart';
 import 'recipe_detail_screen.dart';
+import '../database/recipe_repository.dart';
 
 class HomeScreen extends StatefulWidget {
   final bool isGuest;
@@ -20,9 +21,27 @@ class _HomeScreenState extends State<HomeScreen> {
   String _category = 'Десерти';
   String _query = '';
 
+    List<Recipe> _all = [];
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final recipes = await RecipeRepository.instance.getAll();
+    if (!mounted) return;
+    setState(() {
+      _all = recipes;
+      _loading = false;
+    });
+  }
+
   List<Recipe> get _filtered {
     final q = _query.trim().toLowerCase();
-    return sampleRecipes.where((r) {
+    return _all.where((r) {
       if (q.isNotEmpty) return r.title.toLowerCase().contains(q);
       return r.category == _category;
     }).toList();
@@ -30,6 +49,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_loading) {
+    return const Center(child: CircularProgressIndicator());
+    }
     final recipes = _filtered;
     final searchBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(24),
@@ -130,7 +152,7 @@ class _HomeScreenState extends State<HomeScreen> {
           if (_query.isEmpty) ...[
             const _SectionLabel('РЕЦЕПТ ДНЯ'),
             const SizedBox(height: 12),
-            _FeaturedCard(recipe: sampleRecipes.first),
+            if (_all.isNotEmpty) _FeaturedCard(recipe: _all.first),
             const SizedBox(height: 24),
           ],
 

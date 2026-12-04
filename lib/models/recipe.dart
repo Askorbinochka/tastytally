@@ -7,6 +7,7 @@ class Ingredient {
 }
 
 class Recipe {
+  final int? id; 
   final String title;
   final String category;
   final int minutes;
@@ -18,6 +19,7 @@ class Recipe {
   final Map<int, int> stepTimers; // номер кроку (з 0) -> хвилини
 
   const Recipe({
+    this.id,
     required this.title,
     required this.category,
     required this.minutes,

@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import 'guest_gate_view.dart';
 import 'home_screen.dart';
+import '../models/user.dart';
 
 class MainShell extends StatefulWidget {
   final bool isGuest;
+  final User? user;
 
-  const MainShell({super.key, this.isGuest = false});
+  const MainShell({super.key, this.isGuest = false, this.user});
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -20,9 +22,10 @@ class _MainShellState extends State<MainShell> {
     if (widget.isGuest) {
       return GuestGateView(onBack: () => setState(() => _index = 0));
     }
-    return Center(
+        return Center(
       child: Text(
-        'Цей екран ми зробимо пізніше',
+        'Вітаємо, ${widget.user?.name ?? ''}!\nЦей екран ми зробимо пізніше',
+        textAlign: TextAlign.center,
         style: TextStyle(color: AppColors.subtitleBrown),
       ),
     );

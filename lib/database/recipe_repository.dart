@@ -1,0 +1,109 @@
+import 'package:sqflite/sqflite.dart';
+import '../models/recipe.dart';
+import 'app_database.dart';
+
+class RecipeRepository {
+  RecipeRepository._();
+  static final RecipeRepository instance = RecipeRepository._();
+
+  Future<void> seedIfEmpty() async {
+    final db = await AppDatabase.instance.database;
+    final count = Sqflite.firstIntValue(
+          await db.rawQuery('SELECT COUNT(*) FROM recipes'),
+        ) ??
+        0;
+    if (count > 0) return;
+
+    for (final recipe in sampleRecipes) {
+      await insert(recipe);
+    }
+  }
+
+  Future<int> insert(Recipe recipe, {int? userId}) async {
+    final db = await AppDatabase.instance.database;
+
+    return db.transaction((txn) async {
+      final recipeId = await txn.insert('recipes', {
+        'user_id': userId,
+        'title': recipe.title,
+        'category': recipe.category,
+        'minutes': recipe.minutes,
+        'difficulty': recipe.difficulty,
+        'base_servings': recipe.baseServings,
+        'image_path': recipe.imagePath,
+      });
+
+      for (final ing in recipe.ingredients) {
+        await txn.insert('ingredients', {
+          'recipe_id': recipeId,
+          'amount': ing.amount,
+          'unit': ing.unit,
+          'name': ing.name,
+        });
+      }
+
+      for (var i = 0; i < recipe.steps.length; i++) {
+        await txn.insert('steps', {
+          'recipe_id': recipeId,
+          'position': i,
+          'description': recipe.steps[i],
+          'timer_minutes': recipe.stepTimers[i], // null, якщо таймера немає
+        });
+      }
+
+      return recipeId;
+    });
+  }
+
+  Future<List<Recipe>> getAll() async {
+    final db = await AppDatabase.instance.database;
+    final rows = await db.query('recipes', orderBy: 'id');
+    final result = <Recipe>[];
+
+    for (final row in rows) {
+      final id = row['id'] as int;
+
+      final ingRows = await db.query(
+        'ingredients',
+        where: 'recipe_id = ?',
+        whereArgs: [id],
+        orderBy: 'id',
+      );
+      final stepRows = await db.query(
+        'steps',
+        where: 'recipe_id = ?',
+        whereArgs: [id],
+        orderBy: 'position',
+      );
+
+      final steps = <String>[];
+      final timers = <int, int>{};
+      for (var i = 0; i < stepRows.length; i++) {
+        steps.add(stepRows[i]['description'] as String);
+        final t = stepRows[i]['timer_minutes'] as int?;
+        if (t != null) timers[i] = t;
+      }
+
+      result.add(Recipe(
+        id: id,
+        title: row['title'] as String,
+        category: row['category'] as String,
+        minutes: row['minutes'] as int,
+        difficulty: row['difficulty'] as String,
+        baseServings: row['base_servings'] as int,
+        imagePath: row['image_path'] as String?,
+        ingredients: [
+          for (final r in ingRows)
+            Ingredient(
+              (r['amount'] as num).toDouble(),
+              r['unit'] as String,
+              r['name'] as String,
+            ),
+        ],
+        steps: steps,
+        stepTimers: timers,
+      ));
+    }
+    return result;
+  }
+}

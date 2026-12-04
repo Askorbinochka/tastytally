@@ -3,6 +3,7 @@ import '../theme/app_colors.dart';
 import '../widgets/app_text_field.dart';
 import 'register_screen.dart';
 import 'main_shell.dart';
+import '../database/user_repository.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -15,6 +16,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _hidePassword = true;
+  bool _loading = false;
 
   @override
   void dispose() {
@@ -23,7 +25,7 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _onLoginPressed() {
+    Future<void> _onLoginPressed() async {
     final email = _emailController.text.trim();
     final password = _passwordController.text;
 
@@ -32,8 +34,24 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
-    // Пізніше тут буде перевірка користувача в базі даних.
-    _showMessage('Вхід виконано');
+    setState(() => _loading = true);
+    final user = await UserRepository.instance.login(
+      email: email,
+      password: password,
+    );
+    if (!mounted) return;
+    setState(() => _loading = false);
+
+    if (user == null) {
+      _showMessage('Невірний email або пароль');
+      return;
+    }
+
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (context) => MainShell(user: user)),
+      (route) => false,
+    );
   }
 
   void _showMessage(String text) {
@@ -124,7 +142,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  onPressed: _onLoginPressed,
+                  onPressed: _loading ? null : _onLoginPressed,
                   child: const Text('Увійти'),
                 ),
               ),
