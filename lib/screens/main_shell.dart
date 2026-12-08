@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../theme/app_colors.dart';
 import 'guest_gate_view.dart';
 import 'home_screen.dart';
 import '../models/user.dart';
+import 'create_recipe_screen.dart';
 
 class MainShell extends StatefulWidget {
   final bool isGuest;
@@ -21,6 +22,13 @@ class _MainShellState extends State<MainShell> {
     if (_index == 0) return HomeScreen(isGuest: widget.isGuest);
     if (widget.isGuest) {
       return GuestGateView(onBack: () => setState(() => _index = 0));
+    }
+        final user = widget.user;
+    if (_index == 2 && user != null) {
+      return CreateRecipeScreen(
+        user: user,
+        onSaved: () => setState(() => _index = 0),
+      );
     }
         return Center(
       child: Text(

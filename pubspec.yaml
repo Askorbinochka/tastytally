@@ -39,6 +39,8 @@ dependencies:
   sqflite_common_ffi: ^2.4.7
   path: ^1.9.1
   crypto: ^3.0.8
+  image_picker: ^1.2.4
+  path_provider: ^2.1.6
 
 dev_dependencies:
   flutter_test:

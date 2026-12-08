@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../models/recipe.dart';
 import '../theme/app_colors.dart';
 import '../widgets/recipe_image.dart';
