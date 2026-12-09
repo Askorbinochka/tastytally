@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -195,7 +195,7 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
     );
   }
 
-  Widget _choiceChips(
+    Widget _choiceChips(
     List<String> options,
     String selected,
     void Function(String) onSelected,
@@ -205,25 +205,38 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
       runSpacing: 8,
       children: [
         for (final option in options)
-          ChoiceChip(
-            label: Text(option),
-            selected: option == selected,
-            onSelected: (_) => setState(() => onSelected(option)),
-            selectedColor: AppColors.button,
-            backgroundColor: Colors.white,
-            showCheckmark: false,
-            labelStyle: TextStyle(
-              fontSize: 13,
-              color: option == selected ? Colors.white : AppColors.primaryBrown,
+          GestureDetector(
+            onTap: () => setState(() => onSelected(option)),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+              decoration: BoxDecoration(
+                color: option == selected ? AppColors.button : Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: AppColors.cardBorder),
+              ),
+              child: Text(
+                option,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: option == selected
+                      ? Colors.white
+                      : AppColors.primaryBrown,
+                ),
+              ),
             ),
-            side: BorderSide(color: AppColors.cardBorder),
           ),
       ],
     );
   }
 
-  @override
+    @override
   Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: _buildForm(context),
+    );
+  }
+  Widget _buildForm(BuildContext context) {
     return SafeArea(
       child: Column(
         children: [

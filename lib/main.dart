@@ -19,9 +19,9 @@ class TastyTallyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'TastyTally',
-      debugShowCheckedModeBanner: false,
-      home: const SplashScreen(),
-    );
+  title: 'TastyTally',
+  debugShowCheckedModeBanner: false,
+  home: const SplashScreen(),
+  );
   }
 }
