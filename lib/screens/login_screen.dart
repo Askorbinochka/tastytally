@@ -4,6 +4,7 @@ import '../widgets/app_text_field.dart';
 import 'register_screen.dart';
 import 'main_shell.dart';
 import '../database/user_repository.dart';
+import '../database/session.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -46,7 +47,7 @@ class _LoginScreenState extends State<LoginScreen> {
       _showMessage('Невірний email або пароль');
       return;
     }
-
+    await Session.save(user);
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (context) => MainShell(user: user)),

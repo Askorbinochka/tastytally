@@ -4,6 +4,7 @@ import '../widgets/app_text_field.dart';
 import 'login_screen.dart';
 import 'main_shell.dart';
 import '../database/user_repository.dart';
+import '../database/session.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -61,7 +62,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       _showMessage('Акаунт з таким email уже існує');
       return;
     }
-
+    await Session.save(user);
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (context) => MainShell(user: user)),
