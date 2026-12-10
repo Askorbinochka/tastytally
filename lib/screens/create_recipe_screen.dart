@@ -53,6 +53,7 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
 
   final _titleController = TextEditingController();
   final _minutesController = TextEditingController();
+  final _servingsController = TextEditingController(text: '2');
   final List<_IngredientRow> _ingredients = [_IngredientRow()];
   final List<_StepRow> _steps = [_StepRow()];
 
@@ -65,6 +66,7 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
   void dispose() {
     _titleController.dispose();
     _minutesController.dispose();
+        _servingsController.dispose();
     for (final row in _ingredients) {
       row.dispose();
     }
@@ -107,7 +109,11 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
       _showMessage('Вкажіть час приготування числом (хвилини)');
       return;
     }
-
+    final servings = int.tryParse(_servingsController.text.trim());
+    if (servings == null || servings <= 0) {
+      _showMessage('Вкажіть кількість порцій числом');
+      return;
+    }
     // Збираємо інгредієнти, пропускаючи порожні рядки.
     final ingredients = <Ingredient>[];
     for (final row in _ingredients) {
@@ -147,6 +153,7 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
         category: _category,
         minutes: minutes,
         difficulty: _difficulty,
+        baseServings: servings,
         imagePath: _imagePath,
         ingredients: ingredients,
         steps: steps,
@@ -317,7 +324,15 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
                     controller: _minutesController,
                     keyboardType: TextInputType.number,
                   ),
+                  const SizedBox(height: 20),
+                  AppTextField(
+                    label: 'Кількість порцій',
+                    hint: '2',
+                    controller: _servingsController,
+                    keyboardType: TextInputType.number,
+                  ),
                   const SizedBox(height: 24),
+                  
 
                   // Інгредієнти
                   _label('ІНГРЕДІЄНТИ'),

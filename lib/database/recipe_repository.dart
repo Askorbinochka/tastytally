@@ -55,9 +55,17 @@ class RecipeRepository {
     });
   }
 
-  Future<List<Recipe>> getAll() async {
+    Future<List<Recipe>> getAll({int? userId}) async {
     final db = await AppDatabase.instance.database;
-    final rows = await db.query('recipes', orderBy: 'id');
+
+    final rows = userId == null
+        ? await db.query('recipes', where: 'user_id IS NULL', orderBy: 'id')
+        : await db.query(
+            'recipes',
+            where: 'user_id IS NULL OR user_id = ?',
+            whereArgs: [userId],
+            orderBy: 'id',
+          );
     final result = <Recipe>[];
 
     for (final row in rows) {

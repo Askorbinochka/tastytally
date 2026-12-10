@@ -278,7 +278,10 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => CookingModeScreen(recipe: recipe),
+                            builder: (context) => CookingModeScreen(
+                            recipe: recipe,
+                            servings: _servings,
+                          ),
                           ),
                         );
                       },

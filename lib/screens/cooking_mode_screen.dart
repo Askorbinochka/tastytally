@@ -2,21 +2,28 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import '../models/recipe.dart';
 import '../theme/app_colors.dart';
+import '../widgets/recipe_image.dart';
 
 class CookingModeScreen extends StatefulWidget {
   final Recipe recipe;
+  final int servings;
 
-  const CookingModeScreen({super.key, required this.recipe});
+  const CookingModeScreen({
+    super.key,
+    required this.recipe,
+    required this.servings,
+  });
 
   @override
   State<CookingModeScreen> createState() => _CookingModeScreenState();
 }
 
 class _CookingModeScreenState extends State<CookingModeScreen> {
-  int _step = 0;          // номер поточного кроку
-  Timer? _timer;          // таймер 
+  int _step = 0;
+  Timer? _timer;
   int _secondsLeft = 0;
   bool _running = false;
+  final Set<int> _checked = {}; // інгредієнти з галочкою
 
   int? get _timerMinutes => widget.recipe.stepTimers[_step];
 
@@ -26,7 +33,6 @@ class _CookingModeScreenState extends State<CookingModeScreen> {
     _resetTimer();
   }
 
-  // Обов'язково зупиняємо таймер, коли екран закривається.
   @override
   void dispose() {
     _timer?.cancel();
@@ -88,6 +94,96 @@ class _CookingModeScreenState extends State<CookingModeScreen> {
     });
   }
 
+  // Нижня панель зі списком інгредієнтів
+  void _showIngredients() {
+    final recipe = widget.recipe;
+    final factor = widget.servings / recipe.baseServings;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.background,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) {
+        // StatefulBuilder дозволяє оновлювати галочки всередині панелі
+        return StatefulBuilder(
+          builder: (context, setSheetState) {
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 20, 24, 16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Інгредієнти',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primaryBrown,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Порцій: ${widget.servings}',
+                      style: TextStyle(color: AppColors.subtitleBrown),
+                    ),
+                    const SizedBox(height: 12),
+                    Flexible(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          children: [
+                            for (var i = 0; i < recipe.ingredients.length; i++)
+                              InkWell(
+                                onTap: () => setSheetState(() {
+                                  if (!_checked.add(i)) _checked.remove(i);
+                                }),
+                                child: Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 10),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        _checked.contains(i)
+                                            ? Icons.check_box
+                                            : Icons.check_box_outline_blank,
+                                        color: AppColors.button,
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Text(
+                                          recipe.ingredients[i].describe(factor),
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            color: _checked.contains(i)
+                                                ? AppColors.hint
+                                                : AppColors.primaryBrown,
+                                            decoration: _checked.contains(i)
+                                                ? TextDecoration.lineThrough
+                                                : null,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final recipe = widget.recipe;
@@ -136,18 +232,34 @@ class _CookingModeScreenState extends State<CookingModeScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: 20),
 
-              // Номер кроку і смужки прогресу
-              Text(
-                'Крок ${_step + 1} з $total',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.subtitleBrown,
-                ),
+              // Номер кроку і кнопка "Інгредієнти"
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Крок ${_step + 1} з $total',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.subtitleBrown,
+                      ),
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: _showIngredients,
+                    icon: Icon(Icons.list_alt, size: 18, color: AppColors.button),
+                    label: Text(
+                      'Інгредієнти',
+                      style: TextStyle(color: AppColors.button),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 4),
+
+              // Смужки прогресу
               Row(
                 children: [
                   for (var i = 0; i < total; i++)
@@ -163,7 +275,20 @@ class _CookingModeScreenState extends State<CookingModeScreen> {
                     ),
                 ],
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 20),
+
+              // Фото страви
+              if (recipe.imagePath != null) ...[
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: SizedBox(
+                    height: 150,
+                    width: double.infinity,
+                    child: RecipeImage(path: recipe.imagePath),
+                  ),
+                ),
+                const SizedBox(height: 20),
+              ],
 
               // Текст кроку
               Expanded(
@@ -332,7 +457,6 @@ class CookingDoneScreen extends StatelessWidget {
                     ),
                   ),
                   onPressed: () {
-                    // Повертаємося до першого екрана в стопці (головної)
                     Navigator.popUntil(context, (route) => route.isFirst);
                   },
                   child: const Text('Повернутися до рецептів'),

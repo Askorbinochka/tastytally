@@ -19,7 +19,9 @@ class _MainShellState extends State<MainShell> {
   int _index = 0; // номер активної вкладки
 
   Widget _buildBody() {
-    if (_index == 0) return HomeScreen(isGuest: widget.isGuest);
+    if (_index == 0) {
+      return HomeScreen(isGuest: widget.isGuest, userId: widget.user?.id);
+    }
     if (widget.isGuest) {
       return GuestGateView(onBack: () => setState(() => _index = 0));
     }

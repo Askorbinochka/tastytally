@@ -8,8 +8,9 @@ import '../database/recipe_repository.dart';
 
 class HomeScreen extends StatefulWidget {
   final bool isGuest;
+  final int? userId;
 
-  const HomeScreen({super.key, required this.isGuest});
+  const HomeScreen({super.key, required this.isGuest, this.userId});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -31,7 +32,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _load() async {
-    final recipes = await RecipeRepository.instance.getAll();
+    final recipes = await RecipeRepository.instance.getAll(userId: widget.userId);
     if (!mounted) return;
     setState(() {
       _all = recipes;

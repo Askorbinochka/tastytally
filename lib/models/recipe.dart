@@ -1,9 +1,18 @@
 class Ingredient {
-  final double amount; 
-  final String unit;   
+  final double amount;
+  final String unit;
   final String name;
 
   const Ingredient(this.amount, this.unit, this.name);
+
+  // Текст для показу, помножений на коефіцієнт порцій
+  String describe(double factor) {
+    final value = amount * factor;
+    final text = value == value.roundToDouble()
+        ? value.toInt().toString()
+        : value.toStringAsFixed(1);
+    return unit.isEmpty ? '$text $name' : '$text $unit $name';
+  }
 }
 
 class Recipe {
