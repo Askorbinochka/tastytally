@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import '../database/recipe_repository.dart';
 import '../models/recipe.dart';
 import '../theme/app_colors.dart';
+import '../widgets/recipe_card.dart';
 import '../widgets/recipe_image.dart';
 import 'login_screen.dart';
 import 'recipe_detail_screen.dart';
-import '../database/recipe_repository.dart';
 
 class HomeScreen extends StatefulWidget {
   final bool isGuest;
@@ -21,8 +22,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   String _category = 'Десерти';
   String _query = '';
-
-    List<Recipe> _all = [];
+  List<Recipe> _all = [];
+  Set<int> _savedIds = {};
   bool _loading = true;
 
   @override
@@ -32,12 +33,57 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _load() async {
-    final recipes = await RecipeRepository.instance.getAll(userId: widget.userId);
+    final repo = RecipeRepository.instance;
+    final recipes = await repo.getAll(userId: widget.userId);
+    final userId = widget.userId;
+    final saved = userId == null ? <int>{} : await repo.savedIds(userId);
     if (!mounted) return;
     setState(() {
       _all = recipes;
+      _savedIds = saved;
       _loading = false;
     });
+  }
+
+  Future<void> _reloadSaved() async {
+    final userId = widget.userId;
+    if (userId == null) return;
+    final saved = await RecipeRepository.instance.savedIds(userId);
+    if (!mounted) return;
+    setState(() => _savedIds = saved);
+  }
+
+  Future<void> _toggleSaved(Recipe recipe) async {
+    final userId = widget.userId;
+    final id = recipe.id;
+    if (userId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Увійдіть, щоб зберігати рецепти')),
+      );
+      return;
+    }
+    if (id == null) return;
+
+    final nowSaved = await RecipeRepository.instance.toggleSaved(userId, id);
+    if (!mounted) return;
+    setState(() {
+      if (nowSaved) {
+        _savedIds.add(id);
+      } else {
+        _savedIds.remove(id);
+      }
+    });
+  }
+
+  Future<void> _open(Recipe recipe) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) =>
+            RecipeDetailScreen(recipe: recipe, userId: widget.userId),
+      ),
+    );
+    _reloadSaved(); 
   }
 
   List<Recipe> get _filtered {
@@ -51,8 +97,9 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-    return const Center(child: CircularProgressIndicator());
+      return const Center(child: CircularProgressIndicator());
     }
+
     final recipes = _filtered;
     final searchBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(24),
@@ -150,10 +197,11 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(height: 24),
 
-          if (_query.isEmpty) ...[
+          // Рецепт дня показуємо, коли користувач нічого не шукає
+          if (_query.isEmpty && _all.isNotEmpty) ...[
             const _SectionLabel('РЕЦЕПТ ДНЯ'),
             const SizedBox(height: 12),
-            if (_all.isNotEmpty) _FeaturedCard(recipe: _all.first),
+            _FeaturedCard(recipe: _all.first, onTap: () => _open(_all.first)),
             const SizedBox(height: 24),
           ],
 
@@ -178,7 +226,14 @@ class _HomeScreenState extends State<HomeScreen> {
               mainAxisSpacing: 12,
               crossAxisSpacing: 12,
               childAspectRatio: 0.85,
-              children: recipes.map((r) => _RecipeCard(recipe: r)).toList(),
+              children: recipes
+                  .map((r) => RecipeCard(
+                        recipe: r,
+                        saved: _savedIds.contains(r.id),
+                        onTap: () => _open(r),
+                        onHeart: () => _toggleSaved(r),
+                      ))
+                  .toList(),
             ),
           const SizedBox(height: 24),
         ],
@@ -244,20 +299,14 @@ class _CategoryChip extends StatelessWidget {
 
 class _FeaturedCard extends StatelessWidget {
   final Recipe recipe;
+  final VoidCallback onTap;
 
-  const _FeaturedCard({required this.recipe});
+  const _FeaturedCard({required this.recipe, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => RecipeDetailScreen(recipe: recipe),
-          ),
-        );
-      },
+      onTap: onTap,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
         child: SizedBox(
@@ -305,69 +354,6 @@ class _FeaturedCard extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _RecipeCard extends StatelessWidget {
-  final Recipe recipe;
-
-  const _RecipeCard({required this.recipe});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => RecipeDetailScreen(recipe: recipe),
-          ),
-        );
-      },
-      child: Container(
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.cardBorder),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: RecipeImage(path: recipe.imagePath)),
-            Padding(
-              padding: const EdgeInsets.all(10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    recipe.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primaryBrown,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Icon(Icons.access_time, size: 13, color: AppColors.subtitleBrown),
-                      const SizedBox(width: 4),
-                      Text(
-                        '${recipe.minutes} хв',
-                        style: TextStyle(fontSize: 12, color: AppColors.subtitleBrown),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
         ),
       ),
     );

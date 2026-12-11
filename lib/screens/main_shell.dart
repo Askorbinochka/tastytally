@@ -6,6 +6,7 @@ import '../models/user.dart';
 import 'create_recipe_screen.dart';
 import '../database/session.dart';
 import 'style_selection_screen.dart';
+import 'saved_screen.dart';
 
 class MainShell extends StatefulWidget {
   final bool isGuest;
@@ -33,6 +34,9 @@ class _MainShellState extends State<MainShell> {
         user: user,
         onSaved: () => setState(() => _index = 0),
       );
+    }
+    if (_index == 3 && user != null) {
+      return SavedScreen(user: user);
     }
         return Center(
       child: Column(

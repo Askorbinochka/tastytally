@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../database/recipe_repository.dart';
 import '../models/recipe.dart';
 import '../theme/app_colors.dart';
 import '../widgets/recipe_image.dart';
@@ -6,39 +7,54 @@ import 'cooking_mode_screen.dart';
 
 class RecipeDetailScreen extends StatefulWidget {
   final Recipe recipe;
+  final int? userId;
 
-  const RecipeDetailScreen({super.key, required this.recipe});
+  const RecipeDetailScreen({super.key, required this.recipe, this.userId});
 
   @override
   State<RecipeDetailScreen> createState() => _RecipeDetailScreenState();
 }
 
 class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
-  late int _servings;                // поточна кількість порцій
-  final Set<int> _checked = {};      // номери інгредієнтів з галочкою
+  late int _servings;
+  final Set<int> _checked = {};
+  bool _saved = false;
 
   @override
   void initState() {
     super.initState();
     _servings = widget.recipe.baseServings;
+    _loadSaved();
   }
 
-  // 150.0 -> "150", 1.5 -> "1.5"
-  String _format(double v) {
-    return v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1);
+  Future<void> _loadSaved() async {
+    final userId = widget.userId;
+    final id = widget.recipe.id;
+    if (userId == null || id == null) return;
+    final ids = await RecipeRepository.instance.savedIds(userId);
+    if (!mounted) return;
+    setState(() => _saved = ids.contains(id));
   }
 
-  String _ingredientText(Ingredient ing) {
-    final scaled = ing.amount * _servings / widget.recipe.baseServings;
-    final amount = _format(scaled);
-    return ing.unit.isEmpty
-        ? '$amount ${ing.name}'
-        : '$amount ${ing.unit} ${ing.name}';
+  Future<void> _toggleSaved() async {
+    final userId = widget.userId;
+    final id = widget.recipe.id;
+    if (userId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Увійдіть, щоб зберігати рецепти')),
+      );
+      return;
+    }
+    if (id == null) return;
+    final nowSaved = await RecipeRepository.instance.toggleSaved(userId, id);
+    if (!mounted) return;
+    setState(() => _saved = nowSaved);
   }
 
   @override
   Widget build(BuildContext context) {
     final recipe = widget.recipe;
+    final factor = _servings / recipe.baseServings;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -49,7 +65,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Фото з кнопкою "назад"
+                  // Фото з кнопками "назад" і "серце"
                   SizedBox(
                     height: 260,
                     child: Stack(
@@ -64,8 +80,29 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                               child: CircleAvatar(
                                 backgroundColor: Colors.white70,
                                 child: IconButton(
-                                  icon: Icon(Icons.arrow_back, color: AppColors.primaryBrown),
+                                  icon: Icon(Icons.arrow_back,
+                                      color: AppColors.primaryBrown),
                                   onPressed: () => Navigator.pop(context),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        SafeArea(
+                          child: Align(
+                            alignment: Alignment.topRight,
+                            child: Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: CircleAvatar(
+                                backgroundColor: Colors.white70,
+                                child: IconButton(
+                                  icon: Icon(
+                                    _saved ? Icons.favorite : Icons.favorite_border,
+                                    color: _saved
+                                        ? Colors.red
+                                        : AppColors.primaryBrown,
+                                  ),
+                                  onPressed: _toggleSaved,
                                 ),
                               ),
                             ),
@@ -91,12 +128,14 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                         const SizedBox(height: 8),
                         Row(
                           children: [
-                            Icon(Icons.access_time, size: 16, color: AppColors.subtitleBrown),
+                            Icon(Icons.access_time,
+                                size: 16, color: AppColors.subtitleBrown),
                             const SizedBox(width: 4),
                             Text('${recipe.minutes} хв',
                                 style: TextStyle(color: AppColors.subtitleBrown)),
                             const SizedBox(width: 16),
-                            Icon(Icons.restaurant, size: 16, color: AppColors.subtitleBrown),
+                            Icon(Icons.restaurant,
+                                size: 16, color: AppColors.subtitleBrown),
                             const SizedBox(width: 4),
                             Text(recipe.difficulty,
                                 style: TextStyle(color: AppColors.subtitleBrown)),
@@ -106,7 +145,8 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
 
                         // Лічильник порцій
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 8),
                           decoration: BoxDecoration(
                             color: AppColors.selectedCard,
                             borderRadius: BorderRadius.circular(14),
@@ -188,7 +228,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                                           const SizedBox(width: 12),
                                           Expanded(
                                             child: Text(
-                                              _ingredientText(recipe.ingredients[i]),
+                                              recipe.ingredients[i].describe(factor),
                                               style: TextStyle(
                                                 color: _checked.contains(i)
                                                     ? AppColors.hint
@@ -257,6 +297,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             ),
           ),
 
+          // Кнопка внизу залишається на місці під час прокручування
           SafeArea(
             top: false,
             child: Padding(
@@ -273,18 +314,18 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                     ),
                   ),
                   onPressed: recipe.steps.isEmpty
-                    ? null
-                    : () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => CookingModeScreen(
-                            recipe: recipe,
-                            servings: _servings,
-                          ),
-                          ),
-                        );
-                      },
+                      ? null
+                      : () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => CookingModeScreen(
+                                recipe: recipe,
+                                servings: _servings,
+                              ),
+                            ),
+                          );
+                        },
                   icon: const Icon(Icons.soup_kitchen_outlined),
                   label: const Text('Почати готувати'),
                 ),

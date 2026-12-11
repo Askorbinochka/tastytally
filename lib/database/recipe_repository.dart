@@ -114,4 +114,41 @@ class RecipeRepository {
     }
     return result;
   }
+
+  Future<Set<int>> savedIds(int userId) async {
+    final db = await AppDatabase.instance.database;
+    final rows = await db.query(
+      'saved_recipes',
+      columns: ['recipe_id'],
+      where: 'user_id = ?',
+      whereArgs: [userId],
+    );
+    return {for (final r in rows) r['recipe_id'] as int};
+  }
+
+  // Додає рецепт у збережене або прибирає.
+  Future<bool> toggleSaved(int userId, int recipeId) async {
+    final db = await AppDatabase.instance.database;
+    final exists = await db.query(
+      'saved_recipes',
+      where: 'user_id = ? AND recipe_id = ?',
+      whereArgs: [userId, recipeId],
+    );
+    if (exists.isEmpty) {
+      await db.insert('saved_recipes', {'user_id': userId, 'recipe_id': recipeId});
+      return true;
+    }
+    await db.delete(
+      'saved_recipes',
+      where: 'user_id = ? AND recipe_id = ?',
+      whereArgs: [userId, recipeId],
+    );
+    return false;
+  }
+
+  Future<List<Recipe>> getSaved(int userId) async {
+    final ids = await savedIds(userId);
+    final all = await getAll(userId: userId);
+    return all.where((r) => ids.contains(r.id)).toList();
+  }
 }
