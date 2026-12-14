@@ -31,10 +31,6 @@ class Session {
     }
 
     final row = rows.first;
-    return User(
-      id: row['id'] as int,
-      name: row['name'] as String,
-      email: row['email'] as String,
-    );
+    return User.fromRow(row);
   }
 }

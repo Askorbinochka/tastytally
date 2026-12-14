@@ -15,7 +15,6 @@ class AppDatabase {
   }
 
   Future<Database> _open() async {
-    
     if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
       sqfliteFfiInit();
       databaseFactory = databaseFactoryFfi;
@@ -26,11 +25,12 @@ class AppDatabase {
 
     return openDatabase(
       path,
-      version: 1,
+      version: 2, 
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
       onCreate: _onCreate,
+      onUpgrade: _onUpgrade, 
     );
   }
 
@@ -41,9 +41,12 @@ class AppDatabase {
         name TEXT NOT NULL,
         email TEXT NOT NULL UNIQUE,
         password_hash TEXT NOT NULL,
-        created_at TEXT NOT NULL
+        created_at TEXT NOT NULL,
+        avatar_path TEXT,
+        bio TEXT
       )
     ''');
+   
 
     await db.execute('''
       CREATE TABLE recipes (
@@ -90,5 +93,12 @@ class AppDatabase {
         FOREIGN KEY (recipe_id) REFERENCES recipes(id) ON DELETE CASCADE
       )
     ''');
+  }
+
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await db.execute('ALTER TABLE users ADD COLUMN avatar_path TEXT');
+      await db.execute('ALTER TABLE users ADD COLUMN bio TEXT');
+    }
   }
 }

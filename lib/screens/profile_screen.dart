@@ -3,13 +3,14 @@ import '../database/recipe_repository.dart';
 import '../database/session.dart';
 import '../models/user.dart';
 import '../theme/app_colors.dart';
+import '../widgets/user_avatar.dart';
+import 'edit_profile_screen.dart';
 import 'style_selection_screen.dart';
-import '../database/user_repository.dart';
 
 class ProfileScreen extends StatefulWidget {
-    final User user;
-  final VoidCallback onOpenSaved; 
-  final void Function(User) onUserChanged; 
+  final User user;
+  final VoidCallback onOpenSaved; // перейти на вкладку "Збережене"
+  final void Function(User) onUserChanged; // профіль змінився
 
   const ProfileScreen({
     super.key,
@@ -43,6 +44,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
     });
   }
 
+  Future<void> _editProfile() async {
+    final updated = await Navigator.push<User>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => EditProfileScreen(user: widget.user),
+      ),
+    );
+    if (updated == null || !mounted) return;
+    widget.onUserChanged(updated);
+  }
+
   Future<void> _logout() async {
     await Session.clear();
     if (!mounted) return;
@@ -51,40 +63,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       MaterialPageRoute(builder: (context) => const StyleSelectionScreen()),
       (route) => false,
     );
-  }
-
-    Future<void> _editName() async {
-    final controller = TextEditingController(text: widget.user.name);
-
-    final newName = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.background,
-        title: const Text('Редагувати імʼя'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: const InputDecoration(hintText: 'Ваше імʼя'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Скасувати'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, controller.text.trim()),
-            child: const Text('Зберегти'),
-          ),
-        ],
-      ),
-    );
-
-    
-    if (newName == null || newName.isEmpty || newName == widget.user.name) return;
-
-    final updated = await UserRepository.instance.updateName(widget.user, newName);
-    if (!mounted) return;
-    widget.onUserChanged(updated);
   }
 
   void _soon() {
@@ -96,8 +74,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final user = widget.user;
-   
-    final initial = user.name.isEmpty ? '?' : user.name[0].toUpperCase();
+    final bio = user.bio;
 
     return SafeArea(
       child: ListView(
@@ -114,19 +91,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           const SizedBox(height: 24),
 
-          // Аватарка, імʼя, email
           Center(
-            child: CircleAvatar(
-              radius: 44,
-              backgroundColor: AppColors.selectedCard,
-              child: Text(
-                initial,
-                style: TextStyle(
-                  fontSize: 36,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.primaryBrown,
-                ),
-              ),
+            child: UserAvatar(
+              name: user.name,
+              path: user.avatarPath,
+              radius: 48,
             ),
           ),
           const SizedBox(height: 12),
@@ -140,16 +109,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
           ),
+          if (bio != null && bio.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Center(
+              child: Text(
+                bio,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: AppColors.subtitleBrown),
+              ),
+            ),
+          ],
           const SizedBox(height: 4),
           Center(
             child: Text(
               user.email,
-              style: TextStyle(color: AppColors.subtitleBrown),
+              style: TextStyle(fontSize: 12, color: AppColors.hint),
             ),
           ),
           const SizedBox(height: 24),
 
-          // Статистика
           Row(
             children: [
               Expanded(
@@ -172,7 +150,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           const SizedBox(height: 24),
 
-          // Меню
           Container(
             decoration: BoxDecoration(
               color: Colors.white,
@@ -184,7 +161,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 _MenuRow(
                   icon: Icons.person_outline,
                   title: 'Редагувати профіль',
-                  onTap: _editName,
+                  onTap: _editProfile,
                 ),
                 Divider(height: 1, color: AppColors.cardBorder),
                 _MenuRow(

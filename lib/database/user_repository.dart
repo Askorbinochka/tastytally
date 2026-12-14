@@ -44,7 +44,7 @@ class UserRepository {
     }
   }
 
-  // Повертає користувача або null, якщо email чи пароль не підійшли.
+  
   Future<User?> login({
     required String email,
     required String password,
@@ -65,21 +65,44 @@ class UserRepository {
 
     if (_hash(password, salt) != storedHash) return null;
 
-    return User(
-      id: row['id'] as int,
-      name: row['name'] as String,
-      email: row['email'] as String,
-    );
+    return User.fromRow(row);
   }
-  Future<User> updateName(User user, String newName) async {
+  
+  Future<User?> updateProfile(
+    User user, {
+    required String name,
+    required String email,
+    String? bio,
+    String? avatarPath,
+  }) async {
     final db = await AppDatabase.instance.database;
-    final clean = newName.trim();
-    await db.update(
-      'users',
-      {'name': clean},
-      where: 'id = ?',
-      whereArgs: [user.id],
+    final cleanName = name.trim();
+    final cleanEmail = email.trim().toLowerCase();
+    final cleanBio = (bio == null || bio.trim().isEmpty) ? null : bio.trim();
+
+    try {
+      await db.update(
+        'users',
+        {
+          'name': cleanName,
+          'email': cleanEmail,
+          'bio': cleanBio,
+          'avatar_path': avatarPath,
+        },
+        where: 'id = ?',
+        whereArgs: [user.id],
+      );
+    } on DatabaseException catch (e) {
+      if (e.isUniqueConstraintError()) return null; // email зайнятий
+      rethrow;
+    }
+
+    return User(
+      id: user.id,
+      name: cleanName,
+      email: cleanEmail,
+      avatarPath: avatarPath,
+      bio: cleanBio,
     );
-    return User(id: user.id, name: clean, email: user.email);
   }
 }
