@@ -71,4 +71,15 @@ class UserRepository {
       email: row['email'] as String,
     );
   }
+  Future<User> updateName(User user, String newName) async {
+    final db = await AppDatabase.instance.database;
+    final clean = newName.trim();
+    await db.update(
+      'users',
+      {'name': clean},
+      where: 'id = ?',
+      whereArgs: [user.id],
+    );
+    return User(id: user.id, name: clean, email: user.email);
+  }
 }

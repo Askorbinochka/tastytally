@@ -4,9 +4,8 @@ import 'guest_gate_view.dart';
 import 'home_screen.dart';
 import '../models/user.dart';
 import 'create_recipe_screen.dart';
-import '../database/session.dart';
-import 'style_selection_screen.dart';
 import 'saved_screen.dart';
+import 'profile_screen.dart';
 
 class MainShell extends StatefulWidget {
   final bool isGuest;
@@ -38,30 +37,16 @@ class _MainShellState extends State<MainShell> {
     if (_index == 3 && user != null) {
       return SavedScreen(user: user);
     }
-        return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            'Вітаємо, ${widget.user?.name ?? ''}!',
-            style: TextStyle(color: AppColors.subtitleBrown, fontSize: 16),
-          ),
-          const SizedBox(height: 16),
-          OutlinedButton(
-            onPressed: () async {
-              await Session.clear();
-              if (!mounted) return;
-              Navigator.pushAndRemoveUntil(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const StyleSelectionScreen(),
-                ),
-                (route) => false,
-              );
-            },
-            child: const Text('Вийти'),
-          ),
-        ],
+        if (_index == 4 && user != null) {
+      return ProfileScreen(
+        user: user,
+        onOpenSaved: () => setState(() => _index = 3),
+      );
+    }
+            return Center(
+      child: Text(
+        'Цей екран ми зробимо пізніше',
+        style: TextStyle(color: AppColors.subtitleBrown),
       ),
     );
   }

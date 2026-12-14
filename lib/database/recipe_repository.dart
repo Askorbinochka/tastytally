@@ -151,4 +151,28 @@ class RecipeRepository {
     final all = await getAll(userId: userId);
     return all.where((r) => ids.contains(r.id)).toList();
   }
+
+    // створені рецепти користувача
+  Future<int> countCreated(int userId) async {
+    final db = await AppDatabase.instance.database;
+    return Sqflite.firstIntValue(
+          await db.rawQuery(
+            'SELECT COUNT(*) FROM recipes WHERE user_id = ?',
+            [userId],
+          ),
+        ) ??
+        0;
+  }
+
+  // збережені користувача
+  Future<int> countSaved(int userId) async {
+    final db = await AppDatabase.instance.database;
+    return Sqflite.firstIntValue(
+          await db.rawQuery(
+            'SELECT COUNT(*) FROM saved_recipes WHERE user_id = ?',
+            [userId],
+          ),
+        ) ??
+        0;
+  }
 }
