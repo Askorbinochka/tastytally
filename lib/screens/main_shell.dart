@@ -28,7 +28,11 @@ class _MainShellState extends State<MainShell> {
 
   Widget _buildBody() {
     if (_index == 0) {
-      return HomeScreen(isGuest: widget.isGuest, userId: _user?.id);
+        return HomeScreen(
+        isGuest: widget.isGuest,
+        userId: _user?.id,
+        user: _user,
+      );
     }
 
     if (widget.isGuest) {

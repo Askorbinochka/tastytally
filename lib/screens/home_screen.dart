@@ -6,12 +6,15 @@ import '../widgets/recipe_card.dart';
 import '../widgets/recipe_image.dart';
 import 'login_screen.dart';
 import 'recipe_detail_screen.dart';
+import '../models/user.dart';
+import '../widgets/user_avatar.dart';
 
 class HomeScreen extends StatefulWidget {
-  final bool isGuest;
+    final bool isGuest;
   final int? userId;
+  final User? user;
 
-  const HomeScreen({super.key, required this.isGuest, this.userId});
+  const HomeScreen({super.key, required this.isGuest, this.userId, this.user});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -155,10 +158,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   },
                   child: const Text('Увійти'),
                 )
-              else
-                CircleAvatar(
-                  backgroundColor: AppColors.selectedCard,
-                  child: Icon(Icons.person_outline, color: AppColors.primaryBrown),
+               else
+                UserAvatar(
+                  name: widget.user?.name ?? '',
+                  path: widget.user?.avatarPath,
+                  radius: 22,
                 ),
             ],
           ),
