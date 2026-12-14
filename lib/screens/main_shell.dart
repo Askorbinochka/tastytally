@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import '../models/user.dart';
 import '../theme/app_colors.dart';
+import 'create_recipe_screen.dart';
 import 'guest_gate_view.dart';
 import 'home_screen.dart';
-import '../models/user.dart';
-import 'create_recipe_screen.dart';
-import 'saved_screen.dart';
 import 'profile_screen.dart';
+import 'saved_screen.dart';
 
 class MainShell extends StatefulWidget {
   final bool isGuest;
@@ -18,32 +18,44 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> {
-  int _index = 0; // номер активної вкладки
+  int _index = 0; 
+  late User? _user; 
+  @override
+  void initState() {
+    super.initState();
+    _user = widget.user;
+  }
 
   Widget _buildBody() {
     if (_index == 0) {
-      return HomeScreen(isGuest: widget.isGuest, userId: widget.user?.id);
+      return HomeScreen(isGuest: widget.isGuest, userId: _user?.id);
     }
+
     if (widget.isGuest) {
       return GuestGateView(onBack: () => setState(() => _index = 0));
     }
-        final user = widget.user;
-    if (_index == 2 && user != null) {
-      return CreateRecipeScreen(
-        user: user,
-        onSaved: () => setState(() => _index = 0),
-      );
+
+    final user = _user;
+    if (user != null) {
+      if (_index == 2) {
+        return CreateRecipeScreen(
+          user: user,
+          onSaved: () => setState(() => _index = 0),
+        );
+      }
+      if (_index == 3) {
+        return SavedScreen(user: user);
+      }
+      if (_index == 4) {
+        return ProfileScreen(
+          user: user,
+          onOpenSaved: () => setState(() => _index = 3),
+          onUserChanged: (updated) => setState(() => _user = updated),
+        );
+      }
     }
-    if (_index == 3 && user != null) {
-      return SavedScreen(user: user);
-    }
-        if (_index == 4 && user != null) {
-      return ProfileScreen(
-        user: user,
-        onOpenSaved: () => setState(() => _index = 3),
-      );
-    }
-            return Center(
+
+    return Center(
       child: Text(
         'Цей екран ми зробимо пізніше',
         style: TextStyle(color: AppColors.subtitleBrown),

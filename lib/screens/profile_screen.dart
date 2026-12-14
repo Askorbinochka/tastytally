@@ -4,15 +4,18 @@ import '../database/session.dart';
 import '../models/user.dart';
 import '../theme/app_colors.dart';
 import 'style_selection_screen.dart';
+import '../database/user_repository.dart';
 
 class ProfileScreen extends StatefulWidget {
-  final User user;
-  final VoidCallback onOpenSaved; // перейти на вкладку "Збережене"
+    final User user;
+  final VoidCallback onOpenSaved; 
+  final void Function(User) onUserChanged; 
 
   const ProfileScreen({
     super.key,
     required this.user,
     required this.onOpenSaved,
+    required this.onUserChanged,
   });
 
   @override
@@ -48,6 +51,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
       MaterialPageRoute(builder: (context) => const StyleSelectionScreen()),
       (route) => false,
     );
+  }
+
+    Future<void> _editName() async {
+    final controller = TextEditingController(text: widget.user.name);
+
+    final newName = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.background,
+        title: const Text('Редагувати імʼя'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(hintText: 'Ваше імʼя'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Скасувати'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, controller.text.trim()),
+            child: const Text('Зберегти'),
+          ),
+        ],
+      ),
+    );
+
+    
+    if (newName == null || newName.isEmpty || newName == widget.user.name) return;
+
+    final updated = await UserRepository.instance.updateName(widget.user, newName);
+    if (!mounted) return;
+    widget.onUserChanged(updated);
   }
 
   void _soon() {
@@ -147,7 +184,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 _MenuRow(
                   icon: Icons.person_outline,
                   title: 'Редагувати профіль',
-                  onTap: _soon,
+                  onTap: _editName,
                 ),
                 Divider(height: 1, color: AppColors.cardBorder),
                 _MenuRow(
