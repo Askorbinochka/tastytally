@@ -50,6 +50,110 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     if (!mounted) return;
     setState(() => _saved = nowSaved);
   }
+    static const _danger = Color(0xFFA64B3C);
+
+  // Рецепт власний, якщо його автор збігається з поточним користувачем.
+  bool get _isOwner =>
+      widget.userId != null && widget.recipe.userId == widget.userId;
+
+  void _showActions() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.background,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 20, 24, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Дії з рецептом',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primaryBrown,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    icon: Icon(Icons.close, color: AppColors.primaryBrown),
+                    onPressed: () => Navigator.pop(sheetContext),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              InkWell(
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  _confirmDelete();
+                },
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF3E0DC),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.delete_outline, color: _danger),
+                      const SizedBox(width: 12),
+                      Text(
+                        'Видалити рецепт',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: _danger,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _confirmDelete() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.background,
+        title: const Text('Видалити рецепт?'),
+        content: const Text('Цю дію неможливо скасувати'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Скасувати'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text('Видалити', style: TextStyle(color: _danger)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    final id = widget.recipe.id;
+    final userId = widget.userId;
+    if (id == null || userId == null) return;
+
+    final messenger = ScaffoldMessenger.of(context);
+    await RecipeRepository.instance.delete(id, userId);
+    if (!mounted) return;
+    Navigator.pop(context);
+    messenger.showSnackBar(const SnackBar(content: Text('Рецепт видалено')));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -95,14 +199,18 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                               padding: const EdgeInsets.all(12),
                               child: CircleAvatar(
                                 backgroundColor: Colors.white70,
-                                child: IconButton(
+                                  child: IconButton(
                                   icon: Icon(
-                                    _saved ? Icons.favorite : Icons.favorite_border,
-                                    color: _saved
+                                    _isOwner
+                                        ? Icons.more_horiz
+                                        : (_saved
+                                            ? Icons.favorite
+                                            : Icons.favorite_border),
+                                    color: (!_isOwner && _saved)
                                         ? Colors.red
                                         : AppColors.primaryBrown,
                                   ),
-                                  onPressed: _toggleSaved,
+                                  onPressed: _isOwner ? _showActions : _toggleSaved,
                                 ),
                               ),
                             ),

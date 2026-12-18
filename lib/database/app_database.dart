@@ -2,10 +2,11 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+
 class AppDatabase {
   AppDatabase._();
   static final AppDatabase instance = AppDatabase._();
-
+   
   Database? _db;
 
   Future<Database> get database async {

@@ -1,6 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 import '../models/recipe.dart';
 import 'app_database.dart';
+import 'dart:io';
 
 class RecipeRepository {
   RecipeRepository._();
@@ -94,6 +95,7 @@ class RecipeRepository {
 
       result.add(Recipe(
         id: id,
+        userId: row['user_id'] as int?,
         title: row['title'] as String,
         category: row['category'] as String,
         minutes: row['minutes'] as int,
@@ -174,5 +176,31 @@ class RecipeRepository {
           ),
         ) ??
         0;
+  }
+  
+  Future<void> delete(int recipeId, int userId) async {
+    final db = await AppDatabase.instance.database;
+
+    final rows = await db.query(
+      'recipes',
+      columns: ['image_path'],
+      where: 'id = ? AND user_id = ?',
+      whereArgs: [recipeId, userId],
+    );
+
+    
+    await db.delete(
+      'recipes',
+      where: 'id = ? AND user_id = ?',
+      whereArgs: [recipeId, userId],
+    );
+
+    if (rows.isNotEmpty) {
+      final path = rows.first['image_path'] as String?;
+      if (path != null && !path.startsWith('assets/')) {
+        final file = File(path);
+        if (await file.exists()) await file.delete();
+      }
+    }
   }
 }

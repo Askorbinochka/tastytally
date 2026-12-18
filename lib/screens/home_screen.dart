@@ -86,7 +86,7 @@ class _HomeScreenState extends State<HomeScreen> {
             RecipeDetailScreen(recipe: recipe, userId: widget.userId),
       ),
     );
-    _reloadSaved(); 
+    _load(); 
   }
 
   List<Recipe> get _filtered {
