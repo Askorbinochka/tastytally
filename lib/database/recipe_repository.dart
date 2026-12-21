@@ -203,4 +203,47 @@ class RecipeRepository {
       }
     }
   }
+
+  Future<void> update(Recipe recipe, int userId) async {
+    final id = recipe.id;
+    if (id == null) return;
+    final db = await AppDatabase.instance.database;
+
+    await db.transaction((txn) async {
+      final changed = await txn.update(
+        'recipes',
+        {
+          'title': recipe.title,
+          'category': recipe.category,
+          'minutes': recipe.minutes,
+          'difficulty': recipe.difficulty,
+          'base_servings': recipe.baseServings,
+          'image_path': recipe.imagePath,
+        },
+        where: 'id = ? AND user_id = ?',
+        whereArgs: [id, userId],
+      );
+      if (changed == 0) return; 
+
+      await txn.delete('ingredients', where: 'recipe_id = ?', whereArgs: [id]);
+      await txn.delete('steps', where: 'recipe_id = ?', whereArgs: [id]);
+
+      for (final ing in recipe.ingredients) {
+        await txn.insert('ingredients', {
+          'recipe_id': id,
+          'amount': ing.amount,
+          'unit': ing.unit,
+          'name': ing.name,
+        });
+      }
+      for (var i = 0; i < recipe.steps.length; i++) {
+        await txn.insert('steps', {
+          'recipe_id': id,
+          'position': i,
+          'description': recipe.steps[i],
+          'timer_minutes': recipe.stepTimers[i],
+        });
+      }
+    });
+  }
 }

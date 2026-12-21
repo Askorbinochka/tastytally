@@ -42,8 +42,8 @@ class _MainShellState extends State<MainShell> {
     final user = _user;
     if (user != null) {
       if (_index == 2) {
-        return CreateRecipeScreen(
-          user: user,
+          return CreateRecipeScreen(
+          userId: user.id,
           onSaved: () => setState(() => _index = 0),
         );
       }

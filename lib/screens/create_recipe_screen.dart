@@ -5,9 +5,9 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import '../database/recipe_repository.dart';
 import '../models/recipe.dart';
-import '../models/user.dart';
 import '../theme/app_colors.dart';
 import '../widgets/app_text_field.dart';
+import '../widgets/recipe_image.dart';
 
 // Один рядок інгредієнта у формі: три поля, а отже три контролери.
 class _IngredientRow {
@@ -22,7 +22,6 @@ class _IngredientRow {
   }
 }
 
-// Один рядок кроку: текст і необов'язковий таймер у хвилинах.
 class _StepRow {
   final text = TextEditingController();
   final timer = TextEditingController();
@@ -34,13 +33,15 @@ class _StepRow {
 }
 
 class CreateRecipeScreen extends StatefulWidget {
-  final User user;
-  final VoidCallback onSaved; // що робити після збереження
+  final int userId;
+  final Recipe? recipe; // якщо передано, екран працює як редагування
+  final VoidCallback? onSaved;
 
   const CreateRecipeScreen({
     super.key,
-    required this.user,
-    required this.onSaved,
+    required this.userId,
+    this.recipe,
+    this.onSaved,
   });
 
   @override
@@ -61,7 +62,53 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
   String _difficulty = 'Середня складність';
   String? _imagePath;
   bool _saving = false;
+  
+  bool get _isEditing => widget.recipe != null;
 
+  _IngredientRow _rowFromIngredient(Ingredient ing) {
+    final row = _IngredientRow();
+    row.amount.text = ing.amount == ing.amount.roundToDouble()
+        ? ing.amount.toInt().toString()
+        : ing.amount.toString();
+    row.unit.text = ing.unit;
+    row.name.text = ing.name;
+    return row;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    final r = widget.recipe;
+    if (r == null) return; // режим створення: нічого не заповнюємо
+
+    _titleController.text = r.title;
+    _minutesController.text = '${r.minutes}';
+    _servingsController.text = '${r.baseServings}';
+    _category = r.category;
+    _difficulty = r.difficulty;
+    _imagePath = r.imagePath;
+
+    for (final row in _ingredients) {
+      row.dispose();
+    }
+    _ingredients
+      ..clear()
+      ..addAll(r.ingredients.map(_rowFromIngredient));
+    if (_ingredients.isEmpty) _ingredients.add(_IngredientRow());
+
+    for (final row in _steps) {
+      row.dispose();
+    }
+    _steps.clear();
+    for (var i = 0; i < r.steps.length; i++) {
+      final row = _StepRow();
+      row.text.text = r.steps[i];
+      final t = r.stepTimers[i];
+      if (t != null) row.timer.text = '$t';
+      _steps.add(row);
+    }
+    if (_steps.isEmpty) _steps.add(_StepRow());
+  }
   @override
   void dispose() {
     _titleController.dispose();
@@ -83,7 +130,7 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
   // Обрати фото й скопіювати його у власну папку програми.
   Future<void> _pickImage() async {
     final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
-    if (picked == null) return; // користувач закрив вікно вибору
+    if (picked == null) return;
 
     final dir = await getApplicationDocumentsDirectory();
     final folder = Directory(p.join(dir.path, 'recipe_images'));
@@ -131,7 +178,6 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
       return;
     }
 
-    // Збираємо кроки. Номер у словнику таймерів рахуємо вже після відсіву порожніх.
     final steps = <String>[];
     final timers = <int, int>{};
     for (final row in _steps) {
@@ -146,26 +192,35 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
       return;
     }
 
-    setState(() => _saving = true);
-    await RecipeRepository.instance.insert(
-      Recipe(
-        title: title,
-        category: _category,
-        minutes: minutes,
-        difficulty: _difficulty,
-        baseServings: servings,
-        imagePath: _imagePath,
-        ingredients: ingredients,
-        steps: steps,
-        stepTimers: timers,
-      ),
-      userId: widget.user.id,
+        setState(() => _saving = true);
+    final recipe = Recipe(
+      id: widget.recipe?.id,
+      title: title,
+      category: _category,
+      minutes: minutes,
+      difficulty: _difficulty,
+      baseServings: servings,
+      imagePath: _imagePath,
+      ingredients: ingredients,
+      steps: steps,
+      stepTimers: timers,
     );
+
+    if (_isEditing) {
+      await RecipeRepository.instance.update(recipe, widget.userId);
+    } else {
+      await RecipeRepository.instance.insert(recipe, userId: widget.userId);
+    }
     if (!mounted) return;
     setState(() => _saving = false);
 
-    _showMessage('Рецепт збережено');
-    widget.onSaved();
+    if (_isEditing) {
+      _showMessage('Зміни збережено');
+      Navigator.pop(context, true); // повертаємо "так, збережено"
+    } else {
+      _showMessage('Рецепт збережено');
+      widget.onSaved?.call();
+    }
   }
 
   InputDecoration _decoration(String hint) {
@@ -238,11 +293,19 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
 
     @override
   Widget build(BuildContext context) {
+   
+    if (_isEditing) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        body: _buildForm(context),
+      );
+    }
     return Material(
       color: Colors.transparent,
       child: _buildForm(context),
     );
   }
+
   Widget _buildForm(BuildContext context) {
     return SafeArea(
       child: Column(
@@ -254,13 +317,23 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 16),
-                  Text(
-                    'Додати новий рецепт',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primaryBrown,
-                    ),
+                  Row(
+                    children: [
+                      if (_isEditing)
+                        IconButton(
+                          icon: Icon(Icons.arrow_back,
+                              color: AppColors.primaryBrown),
+                          onPressed: () => Navigator.pop(context),
+                        ),
+                      Text(
+                        _isEditing ? 'Редагувати рецепт' : 'Додати новий рецепт',
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.primaryBrown,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 20),
 
@@ -298,7 +371,7 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
                                 ),
                               ],
                             )
-                          : Image.file(File(_imagePath!), fit: BoxFit.cover),
+                          : RecipeImage(path: _imagePath),
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -474,7 +547,7 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
                 ),
                 onPressed: _saving ? null : _save,
                 icon: const Icon(Icons.check),
-                label: const Text('Зберегти рецепт'),
+                label: Text(_isEditing ? 'Зберегти зміни' : 'Зберегти рецепт'),
               ),
             ),
           ),

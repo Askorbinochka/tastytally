@@ -4,6 +4,7 @@ import '../models/recipe.dart';
 import '../theme/app_colors.dart';
 import '../widgets/recipe_image.dart';
 import 'cooking_mode_screen.dart';
+import 'create_recipe_screen.dart';
 
 class RecipeDetailScreen extends StatefulWidget {
   final Recipe recipe;
@@ -52,10 +53,24 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   }
     static const _danger = Color(0xFFA64B3C);
 
-  // Рецепт власний, якщо його автор збігається з поточним користувачем.
+  
   bool get _isOwner =>
       widget.userId != null && widget.recipe.userId == widget.userId;
 
+    Future<void> _edit() async {
+    final userId = widget.userId;
+    if (userId == null) return;
+
+    final saved = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (context) =>
+            CreateRecipeScreen(userId: userId, recipe: widget.recipe),
+      ),
+    );
+  
+    if (saved == true && mounted) Navigator.pop(context);
+  }
   void _showActions() {
     showModalBottomSheet(
       context: context,
@@ -116,6 +131,35 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                   ),
                 ),
               ),
+                            InkWell(
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  _edit();
+                },
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.edit_outlined, color: AppColors.primaryBrown),
+                      const SizedBox(width: 12),
+                      Text(
+                        'Редагувати рецепт',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.primaryBrown,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
             ],
           ),
         ),
