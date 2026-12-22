@@ -6,16 +6,19 @@ import '../theme/app_colors.dart';
 import '../widgets/user_avatar.dart';
 import 'edit_profile_screen.dart';
 import 'style_selection_screen.dart';
+import 'my_recipes_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   final User user;
   final VoidCallback onOpenSaved; // перейти на вкладку "Збережене"
+    final VoidCallback onOpenCreate; // перейти на вкладку "Створити"
   final void Function(User) onUserChanged; // профіль змінився
 
   const ProfileScreen({
     super.key,
     required this.user,
     required this.onOpenSaved,
+    required this.onOpenCreate,
     required this.onUserChanged,
   });
 
@@ -55,6 +58,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
     widget.onUserChanged(updated);
   }
 
+    Future<void> _openMyRecipes() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => MyRecipesScreen(
+          userId: widget.user.id,
+          onCreate: widget.onOpenCreate,
+        ),
+      ),
+    );
+    _load(); 
+  }
   Future<void> _logout() async {
     await Session.clear();
     if (!mounted) return;
@@ -135,6 +150,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   label: 'МОЇ РЕЦЕПТИ',
                   value: '$_created',
                   caption: 'Створено',
+                  onTap: _openMyRecipes,
                 ),
               ),
               const SizedBox(width: 12),

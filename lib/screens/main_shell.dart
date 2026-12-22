@@ -54,6 +54,7 @@ class _MainShellState extends State<MainShell> {
         return ProfileScreen(
           user: user,
           onOpenSaved: () => setState(() => _index = 3),
+          onOpenCreate: () => setState(() => _index = 2),
           onUserChanged: (updated) => setState(() => _user = updated),
         );
       }

@@ -246,4 +246,9 @@ class RecipeRepository {
       }
     });
   }
+
+  Future<List<Recipe>> getCreated(int userId) async {
+    final all = await getAll(userId: userId);
+    return all.where((r) => r.userId == userId).toList();
+  }
 }
