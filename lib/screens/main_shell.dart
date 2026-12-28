@@ -6,6 +6,7 @@ import 'guest_gate_view.dart';
 import 'home_screen.dart';
 import 'profile_screen.dart';
 import 'saved_screen.dart';
+import 'my_recipes_screen.dart';
 
 class MainShell extends StatefulWidget {
   final bool isGuest;
@@ -41,6 +42,13 @@ class _MainShellState extends State<MainShell> {
 
     final user = _user;
     if (user != null) {
+        if (_index == 1) {
+        return MyRecipesScreen(
+          userId: user.id,
+          embedded: true,
+          onCreate: () => setState(() => _index = 2),
+        );
+      }
       if (_index == 2) {
           return CreateRecipeScreen(
           userId: user.id,
@@ -84,7 +92,7 @@ class _MainShellState extends State<MainShell> {
         unselectedFontSize: 11,
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home_outlined), label: 'Головна'),
-          BottomNavigationBarItem(icon: Icon(Icons.calendar_month_outlined), label: 'Раціон'),
+          BottomNavigationBarItem(icon: Icon(Icons.menu_book_outlined), label: 'Мої рецепти'),
           BottomNavigationBarItem(icon: Icon(Icons.add), label: 'Створити'),
           BottomNavigationBarItem(icon: Icon(Icons.bookmark_border), label: 'Збережене'),
           BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'Профіль'),

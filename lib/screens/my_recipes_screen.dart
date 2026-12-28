@@ -9,11 +9,13 @@ import 'recipe_detail_screen.dart';
 class MyRecipesScreen extends StatefulWidget {
   final int userId;
   final VoidCallback onCreate; // перейти на вкладку "Створити"
+  final bool embedded;
 
   const MyRecipesScreen({
     super.key,
     required this.userId,
     required this.onCreate,
+    this.embedded = false,
   });
 
   @override
@@ -232,8 +234,8 @@ class _MyRecipesScreenState extends State<MyRecipesScreen> {
                 ),
               ),
               onPressed: () {
-                Navigator.pop(context); // закриваємо цей екран
-                widget.onCreate(); // і відкриваємо вкладку "Створити"
+                if (!widget.embedded) Navigator.pop(context);
+                widget.onCreate();
               },
               child: const Text('Створити перший рецепт'),
             ),
@@ -260,17 +262,19 @@ class _MyRecipesScreenState extends State<MyRecipesScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 12),
-              Row(
+               Row(
                 children: [
-                  CircleAvatar(
-                    backgroundColor: AppColors.selectedCard,
-                    child: IconButton(
-                      icon: Icon(Icons.arrow_back,
-                          color: AppColors.primaryBrown),
-                      onPressed: () => Navigator.pop(context),
+                  if (!widget.embedded) ...[
+                    CircleAvatar(
+                      backgroundColor: AppColors.selectedCard,
+                      child: IconButton(
+                        icon: Icon(Icons.arrow_back,
+                            color: AppColors.primaryBrown),
+                        onPressed: () => Navigator.pop(context),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
+                    const SizedBox(width: 12),
+                  ],
                   Text(
                     'Мої рецепти',
                     style: TextStyle(
