@@ -18,6 +18,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _confirmController = TextEditingController();
 
   bool _hidePassword = true;
   bool _loading = false;
@@ -29,6 +30,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
+    _confirmController.dispose();
   }
 
    Future<void> _onRegisterPressed() async {
@@ -40,12 +42,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
       _showMessage('Заповніть імʼя та email');
       return;
     }
-    if (!email.contains('@')) {
+    final emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+    if (!emailPattern.hasMatch(email)) {
       _showMessage('Введіть коректний email');
       return;
     }
     if (password.length < 8) {
       _showMessage('Пароль має містити щонайменше 8 символів');
+      return;
+    }
+    if (password != _confirmController.text) {
+      _showMessage('Паролі не збігаються');
       return;
     }
 
@@ -140,6 +147,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                   onPressed: () => setState(() => _hidePassword = !_hidePassword),
                 ),
+              ),
+              const SizedBox(height: 16),
+              AppTextField(
+                label: 'Повторіть пароль',
+                hint: 'Введіть пароль ще раз',
+                controller: _confirmController,
+                obscureText: _hidePassword,
               ),
               const SizedBox(height: 24),
               SizedBox(

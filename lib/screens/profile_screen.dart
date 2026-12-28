@@ -80,6 +80,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+    void _showAbout() {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.background,
+        title: const Text('TastyTally'),
+        content: const Text(
+          'Версія 1.0\n\n'
+          'Книга рецептів із приготуванням крок за кроком.\n'
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Гаразд'),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _soon() {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Скоро зʼявиться')),
@@ -166,7 +186,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           const SizedBox(height: 24),
 
-          Container(
+                    Container(
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(16),
@@ -181,21 +201,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 Divider(height: 1, color: AppColors.cardBorder),
                 _MenuRow(
-                  icon: Icons.notifications_none,
-                  title: 'Сповіщення',
-                  onTap: _soon,
-                ),
-                Divider(height: 1, color: AppColors.cardBorder),
-                _MenuRow(
-                  icon: Icons.local_fire_department_outlined,
-                  title: 'Контроль КБЖВ',
-                  onTap: _soon,
-                ),
-                Divider(height: 1, color: AppColors.cardBorder),
-                _MenuRow(
-                  icon: Icons.dark_mode_outlined,
-                  title: 'Темний режим',
-                  onTap: _soon,
+                  icon: Icons.info_outline,
+                  title: 'Про програму',
+                  onTap: _showAbout,
                 ),
               ],
             ),

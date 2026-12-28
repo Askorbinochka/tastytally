@@ -123,7 +123,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: () {
-                    // Пізніше тут буде відновлення пароля.
+                    _showMessage(
+                      'Відновлення пароля стане доступним пізніше',
+                    );
                   },
                   child: Text(
                     'Забули пароль?',
