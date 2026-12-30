@@ -39,7 +39,7 @@ class GuestGateView extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                'Створіть акаунт для планування раціону та контролю КБЖВ',
+                'Створіть акаунт, щоб зберігати улюблені рецепти та додавати власні',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14,

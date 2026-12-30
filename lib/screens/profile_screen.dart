@@ -5,7 +5,7 @@ import '../models/user.dart';
 import '../theme/app_colors.dart';
 import '../widgets/user_avatar.dart';
 import 'edit_profile_screen.dart';
-import 'style_selection_screen.dart';
+import 'register_screen.dart';
 import 'my_recipes_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -75,7 +75,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (!mounted) return;
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(builder: (context) => const StyleSelectionScreen()),
+      MaterialPageRoute(builder: (context) => const RegisterScreen()),
       (route) => false,
     );
   }

@@ -3,7 +3,7 @@ import '../theme/app_colors.dart';
 import '../database/session.dart';
 import '../models/user.dart';
 import 'main_shell.dart';
-import 'style_selection_screen.dart';
+import 'register_screen.dart';
 
 // Екран завантаження
 class SplashScreen extends StatefulWidget {
@@ -33,7 +33,7 @@ class _SplashScreenState extends State<SplashScreen> {
       context,
       MaterialPageRoute(
         builder: (context) => user == null
-            ? const StyleSelectionScreen()
+            ? const RegisterScreen()
             : MainShell(user: user),
       ),
     );
